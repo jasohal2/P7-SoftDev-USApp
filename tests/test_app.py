@@ -22,3 +22,22 @@ def test_login():
         assert resp.status_code == 200
         # The email of the user logged in is displayed on the page
         assert "john@simplylift.co" in resp.data.decode()
+
+
+def test_book_invalid_competition_returns_404():
+    """Invalid competition should return HTTP 404"""
+    with app.test_client() as c:
+        c.post("/login", data={"email": "john@simplylift.co"})
+        resp = c.get("/book/Unknown%20Event")
+        assert resp.status_code == 404
+
+
+def test_booking_invalid_competition_returns_404():
+    """Invalid competition in booking POST should return 404"""
+    with app.test_client() as c:
+        c.post("/login", data={"email": "john@simplylift.co"})
+        resp = c.post(
+            "/book",
+            data={"competition": "Unknown Event", "spots": "1"},
+        )
+        assert resp.status_code == 404
