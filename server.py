@@ -66,7 +66,12 @@ def book_spots():
     competition = matching_comps[0]
 
     spots_required = int(request.form["spots"])
-    competition["spotsAvailable"] = int(competition["spotsAvailable"]) - spots_required
+    competition_spots = int(competition["spotsAvailable"])
+    club_points = int(club["points"])
+
+    competition["spotsAvailable"] = str(competition_spots - spots_required)
+    club["points"] = str(club_points - spots_required)
+    session["club"] = club
     flash("Great-booking complete!")
     return render_template("welcome.html", club=club, competitions=competitions)
 

@@ -22,3 +22,17 @@ def test_login():
         assert resp.status_code == 200
         # The email of the user logged in is displayed on the page
         assert "john@simplylift.co" in resp.data.decode()
+
+
+def test_booking_updates_points_and_spots():
+    """Successful booking updates points and spots"""
+    with app.test_client() as c:
+        c.post("/login", data={"email": "john@simplylift.co"})
+        resp = c.post(
+            "/book",
+            data={"competition": "Spring Festival", "spots": "1"},
+        )
+        assert resp.status_code == 200
+        page = resp.data.decode()
+        assert "Points available: 12" in page
+        assert "Number of spots available: 24" in page
