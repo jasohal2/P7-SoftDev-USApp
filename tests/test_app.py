@@ -22,3 +22,13 @@ def test_login():
         assert resp.status_code == 200
         # The email of the user logged in is displayed on the page
         assert "john@simplylift.co" in resp.data.decode()
+
+
+def test_clubs_list_visible():
+    """Any user can see list of clubs and points"""
+    with app.test_client() as c:
+        resp = c.get("/clubs")
+        assert resp.status_code == 200
+        page = resp.data.decode()
+        assert "Simply Lift" in page
+        assert "Points: 13" in page

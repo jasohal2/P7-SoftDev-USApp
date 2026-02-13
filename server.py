@@ -71,6 +71,13 @@ def book_spots():
     return render_template("welcome.html", club=club, competitions=competitions)
 
 
+@app.route("/clubs")
+def clubs():
+    """List of clubs and their points"""
+    clubs = get_clubs()
+    return render_template("clubs.html", clubs=clubs)
+
+
 @app.route("/logout")
 def logout():
     """We delete session data in order to log the user out"""
