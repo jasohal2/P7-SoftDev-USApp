@@ -2,6 +2,11 @@
 
 {% block content %}
 <h1>Welcome to the GUDLFT Registration Portal!</h1>
+{% if error %}
+<div class="alert alert-danger" role="alert">
+    {{ error }}
+</div>
+{% endif %}
 <h3>
     Please enter your secretary email to continue:
 </h3>

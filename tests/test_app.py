@@ -22,3 +22,11 @@ def test_login():
         assert resp.status_code == 200
         # The email of the user logged in is displayed on the page
         assert "john@simplylift.co" in resp.data.decode()
+
+
+def test_login_invalid_email_returns_401():
+    """Invalid emails should return HTTP 401"""
+    with app.test_client() as c:
+        resp = c.post("/login", data={"email": "unknown@example.com"})
+        assert resp.status_code == 401
+        assert "email was not found" in resp.data.decode().lower()
