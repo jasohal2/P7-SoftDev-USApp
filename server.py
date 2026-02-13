@@ -7,6 +7,10 @@ app = Flask(__name__)
 app.secret_key = "something_special"
 
 
+def _find_club_by_email(email, clubs):
+    return next((club for club in clubs if club["email"] == email), None)
+
+
 @app.route("/")
 def index():
     """Homepage"""
@@ -18,9 +22,14 @@ def login():
     """Use the session object to store the club information across requests"""
 
     clubs = get_clubs()
-    email = request.form["email"]
+    email = request.form.get("email", "").strip()
 
-    club = [item for item in clubs if item["email"] == email][0]
+    club = _find_club_by_email(email, clubs)
+    if not club:
+        return (
+            render_template("index.html", error="Sorry, that email was not found."),
+            401,
+        )
     session["club"] = club
 
     return redirect(url_for("summary"))
