@@ -22,3 +22,14 @@ def test_login():
         assert resp.status_code == 200
         # The email of the user logged in is displayed on the page
         assert "john@simplylift.co" in resp.data.decode()
+
+
+def test_booking_more_than_12_spots_forbidden():
+    """Cannot book more than 12 spots"""
+    with app.test_client() as c:
+        c.post("/login", data={"email": "john@simplylift.co"})
+        resp = c.post(
+            "/book",
+            data={"competition": "Spring Festival", "spots": "13"},
+        )
+        assert resp.status_code == 403

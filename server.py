@@ -66,6 +66,11 @@ def book_spots():
     competition = matching_comps[0]
 
     spots_required = int(request.form["spots"])
+    if spots_required > 12:
+        return (
+            render_template("error.html", message="You cannot book more than 12 spots."),
+            403,
+        )
     competition["spotsAvailable"] = int(competition["spotsAvailable"]) - spots_required
     flash("Great-booking complete!")
     return render_template("welcome.html", club=club, competitions=competitions)
