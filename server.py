@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 
 from provider import get_clubs, get_competitions
@@ -5,6 +7,13 @@ from provider import get_clubs, get_competitions
 app = Flask(__name__)
 # You should change the secret key in production!
 app.secret_key = "something_special"
+
+DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
+
+
+def _is_competition_in_past(competition):
+    competition_date = datetime.strptime(competition["date"], DATE_FORMAT)
+    return competition_date < datetime.now()
 
 
 @app.route("/")
@@ -45,12 +54,13 @@ def book(competition):
     matching_comps = [comp for comp in competitions if comp["name"] == competition]
 
     found_competition = matching_comps[0]
+    if _is_competition_in_past(found_competition):
+        return (
+            render_template("error.html", message="Competition is already over."),
+            403,
+        )
 
-    if found_competition:
-        return render_template("booking.html", club=club, competition=found_competition)
-    else:
-        flash("Something went wrong-please try again")
-        return redirect(url_for("summary"))
+    return render_template("booking.html", club=club, competition=found_competition)
 
 
 @app.route("/book", methods=["POST"])
@@ -64,6 +74,12 @@ def book_spots():
     ]
 
     competition = matching_comps[0]
+
+    if _is_competition_in_past(competition):
+        return (
+            render_template("error.html", message="Competition is already over."),
+            403,
+        )
 
     spots_required = int(request.form["spots"])
     competition["spotsAvailable"] = int(competition["spotsAvailable"]) - spots_required
